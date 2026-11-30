@@ -3,6 +3,7 @@ using Klei.AI;
 using PeterHan.PLib.Options;
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 namespace Unlock_Cheat.MutantPlants
@@ -69,7 +70,8 @@ isOpen ? Languages.UI.USERMENUACTIONS.MUTATORMENU.CLOSETOOLTIP : Languages.UI.US
                 }
             }
         }
-        public static Dictionary<object, int[]> Handlers = new Dictionary<object, int[]>();
+        // 弱引用表：key=实例，value=订阅 handle 数组；实例被 GC 回收时条目自动消失，不持有对象强引用
+        public static readonly ConditionalWeakTable<MutantPlant, int[]> Handlers = new();
         private static readonly Action<object, object> OnCopySettingsDelegate = delegate (object component, object data)
         {
             MutantPlantPatches.OnCopySettings((MutantPlant)component, data);
@@ -89,7 +91,7 @@ isOpen ? Languages.UI.USERMENUACTIONS.MUTATORMENU.CLOSETOOLTIP : Languages.UI.US
             {
                 int h1 = __instance.Subscribe(493375141, MutantPlantPatches.OnRefreshUserMenuDelegate, __instance);
                 int h2 = __instance.Subscribe(-905833192, MutantPlantPatches.OnCopySettingsDelegate, __instance);
-                Handlers[__instance]= [h1,h2];
+                Handlers.AddOrUpdate(__instance, [h1, h2]);
             }
         }
 
@@ -100,7 +102,7 @@ isOpen ? Languages.UI.USERMENUACTIONS.MUTATORMENU.CLOSETOOLTIP : Languages.UI.US
             {
                 int[] val = null;
 
-                if (Handlers.TryGetValue(__instance,out val))
+                if (Handlers.TryGetValue(__instance, out val))
                 {
                     foreach (var item in val)
                     {

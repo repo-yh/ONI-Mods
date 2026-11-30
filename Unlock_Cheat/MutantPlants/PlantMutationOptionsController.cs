@@ -123,9 +123,6 @@ namespace Unlock_Cheat.MutantPlants
             //SelectTool.Instance.Select(null, true);
             //SelectTool.Instance.Select(this.selectable, true);
             Toggle();
-            Game.Instance.Trigger(-1503271301, this.gameObject);
-
-
         }
 
         [MyCmpReq]
