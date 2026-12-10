@@ -1,6 +1,8 @@
 ﻿using HarmonyLib;
 using KMod;
 using System.Collections.Generic;
+using System.Reflection;
+using UnityEngine;
 
 namespace Storage_Isolation
 {
@@ -22,9 +24,22 @@ namespace Storage_Isolation
         [HarmonyPatch("OnSpawn")]
         public static class Storage_OnSpawn_Patch
         {
-            public static bool Prefix(ref List<Storage.StoredItemModifier> ___defaultStoredItemModifers)
+            public static bool Prefix(Storage __instance, ref List<Storage.StoredItemModifier> ___defaultStoredItemModifers)
             {
-                ___defaultStoredItemModifers = defaultStoredItemModifiers;
+                FoodStorage cmp = __instance.GetComponent<FoodStorage>();
+                if (cmp != null) {
+
+                    foreach (GameObject item in __instance.items)
+                    {
+                        Storage.MakeItemPreserved(item, false, true);
+                        Storage.MakeItemSealed(item, false, true);
+                        Storage.MakeItemTemperatureInsulated(item, false, true);
+                    }
+                }
+                else
+                {
+                    ___defaultStoredItemModifers = defaultStoredItemModifiers;
+                }
                 return true;
             }
         }
@@ -36,6 +51,5 @@ namespace Storage_Isolation
                     Storage.StoredItemModifier.Insulate, // 隔热
                     Storage.StoredItemModifier.Preserve  // 腐烂
                 };
-
     }
 }
