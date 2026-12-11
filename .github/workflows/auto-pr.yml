@@ -12,12 +12,14 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
+      issues: write
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
 
       - name: Create PR (skip if exists)
+        id: pr
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
@@ -39,8 +41,19 @@ jobs:
           body="自动创建：分支 \`$BRANCH\` 推送新提交。"$'\n\n'"## 提交列表"$'\n'
           body+=$(git log --reverse --format='- %h %s' origin/main..HEAD)
 
-          gh pr create \
+          url=$(gh pr create \
             --base main \
             --head "$BRANCH" \
             --title "$BRANCH → main" \
-            --body "$body"
+            --body "$body")
+          echo "已创建 PR: $url"
+          echo "number=${url##*/}" >> "$GITHUB_OUTPUT"
+
+      # 与 labeler.yml 同一套路径规则
+      - name: Label PR
+        if: steps.pr.outputs.number != ''
+        uses: actions/labeler@v7.0.0
+        with:
+          pr-number: ${{ steps.pr.outputs.number }}
+          repo-token: ${{ github.token }}
+          sync-labels: false
