@@ -1,0 +1,46 @@
+name: Auto PR from Net branches
+
+on:
+  push:
+    branches:
+      - 'Net*'
+
+jobs:
+  auto-pr:
+    name: Open PR to main
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Create PR (skip if exists)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          # 分支上没有领先 main 的提交时不建 PR（gh 会报 "No commits between main and ..."）
+          if [ -z "$(git log --oneline origin/main..HEAD)" ]; then
+            echo "分支 $BRANCH 没有领先 main 的提交，跳过"
+            exit 0
+          fi
+
+          existing=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            echo "PR #$existing 已存在，跳过"
+            exit 0
+          fi
+
+          body="自动创建：分支 \`$BRANCH\` 推送新提交。"$'\n\n'"## 提交列表"$'\n'
+          body+=$(git log --reverse --format='- %h %s' origin/main..HEAD)
+
+          gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "$BRANCH → main" \
+            --body "$body"
