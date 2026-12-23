@@ -84,7 +84,7 @@ namespace Unlock_Cheat
                 }
                 catch (Exception obj)
                 {
-                    Debug.LogWarning(obj);
+                    //Debug.LogWarning(obj);
                 }
 
             }

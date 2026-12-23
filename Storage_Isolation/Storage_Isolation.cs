@@ -51,5 +51,16 @@ namespace Storage_Isolation
                     Storage.StoredItemModifier.Insulate, // 隔热
                     Storage.StoredItemModifier.Preserve  // 腐烂
                 };
+        // 小动物蛋 存储箱内失活
+        //private void UpdateIncubationState(bool stored, EggIncubator incubator)
+        //{
+        //    this.incubator = incubator;
+        //    base.smi.sm.inIncubator.Set(incubator != null, base.smi, false);
+        //    bool flag = stored && !incubator;
+        //    base.smi.sm.isSuppressed.Set(flag, base.smi, false);
+        //    Operational operational = (incubator ? incubator.GetComponent<Operational>() : null);
+        //    bool flag2 = incubator && (operational == null || operational.IsOperational);
+        //    base.smi.sm.incubatorIsActive.Set(flag2, base.smi, false);
+        //}
     }
 }
