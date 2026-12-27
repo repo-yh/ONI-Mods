@@ -108,11 +108,9 @@ namespace NuclearResearch
             }
         }
 
-#pragma warning disable CS0649, CS0169,CS8618 // 禁用 "从未赋值" 警告
         [HideInInspector]
         [MyCmpReq]
         private HighEnergyParticleStorage storage;
-#pragma warning restore CS0649, CS0169,CS8618  // 恢复警告
 
         public int minSlider = 100;
 
