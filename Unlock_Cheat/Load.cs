@@ -57,6 +57,7 @@ namespace Unlock_Cheat
                     ManualPatch.ManualPatch_NS("NuclearResearch");
 
                 }
+                    ManualPatch.ManualPatch_NS("Unlock_Cheat.IncubationMonitorPatch");
 
 
             }
