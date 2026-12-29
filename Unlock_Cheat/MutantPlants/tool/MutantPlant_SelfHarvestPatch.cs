@@ -5,11 +5,7 @@ using STRINGS;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using UnityEngine;
-using static STRINGS.DUPLICANTS.DISEASES;
-using static STRINGS.EQUIPMENT.PREFABS.ATMO_SUIT_GLOVES.FACADES;
 
 namespace Unlock_Cheat.MutantPlants.SelfHarvestPatch
 {
