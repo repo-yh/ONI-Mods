@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using UnityEngine;
 using static STRINGS.DUPLICANTS.DISEASES;
 using static STRINGS.EQUIPMENT.PREFABS.ATMO_SUIT_GLOVES.FACADES;
 
@@ -38,29 +39,36 @@ namespace Unlock_Cheat.MutantPlants.SelfHarvestPatch
 
     }
 
-    [HarmonyPatch(typeof(Harvestable), "OnMarkedForHarvest")]
-    public static class Harvestable_OnMarkedForHarvest
+    [HarmonyPatch(typeof(WorkChore<Harvestable>), MethodType.Constructor)]
+    public static class WorkChore_Harvestable_Constructor
     {
-        public static bool Prefix(Harvestable __instance)
+        public static void Postfix(WorkChore<Harvestable> __instance, ChoreType chore_type)
         {
-            MutantPlant plant = __instance.GetComponent<MutantPlant>();
-            if (plant == null || plant.IsOriginal) return true;
+            if (__instance.GetType() != typeof(WorkChore<Harvestable>)) return;
+            if (chore_type != Db.Get().ChoreTypes.Harvest) return;
 
+            IStateMachineTarget target = __instance.target;
+            if (target == null) return;
 
-            //foreach (string text in plant.MutationIDs)
-            //{
-            //    if (!Db.Get().PlantMutations.Get(text).forceSelfHarvestOnGrown)
-            //    {
-            //        return true;
-            //    }
-            //}
+            Harvestable harvestable = target.GetComponent<Harvestable>();
+            if (harvestable == null) return;
 
-            if (__instance.HasChore())
+            MutantPlant plant = target.GetComponent<MutantPlant>();
+            if (plant == null || plant.IsOriginal) return;
+
+            __instance.AddPrecondition(new Chore.Precondition
             {
-                __instance.OnCancel(null);
-            }
-            return false;
-
+                id = "MutantPlantSelfHarvestTimeout",
+                description = "自收获计时未到",
+                fn = delegate (ref Chore.Precondition.Context context, object data)
+                {
+                    Klei.AI.Amounts amounts = context.chore.target.gameObject.GetAmounts();
+                    AmountInstance oldAge = amounts != null ? amounts.Get(Db.Get().Amounts.OldAge) : null;
+                    if (oldAge == null) return true;
+                    return oldAge.value >= Mathf.Min(10f, oldAge.GetMax());
+                },
+                canExecuteOnAnyThread = true
+            });
         }
     }
 
