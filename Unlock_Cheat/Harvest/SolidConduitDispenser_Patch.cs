@@ -195,9 +195,7 @@ namespace Unlock_Cheat.Harvest
         private static readonly Operational.Flag outputConduitFlag = new Operational.Flag("output_conduit", Operational.Flag.Type.Functional);
 
         [MyCmpReq]
-#pragma warning disable CS0649 // 禁用 "从未赋值" 警告
         private Operational operational;
-#pragma warning restore CS0649 // 恢复警告
 
         [MyCmpReq]
         public Storage storage;

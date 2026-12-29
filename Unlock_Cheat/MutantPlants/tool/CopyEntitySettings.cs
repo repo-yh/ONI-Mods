@@ -34,8 +34,6 @@ namespace Unlock_Cheat.MutantPlants.CopySetting
     class MutantCopyButton : KMonoBehaviour
 
     {
-#pragma warning disable CS0649,CS0169 // 禁用 "从未赋值" 警告
         [MyCmpAdd] private MutantCopyBuildingSettings copyEntitySettings;
-#pragma warning restore CS0649, CS0169 // 恢复警告
     }
 }

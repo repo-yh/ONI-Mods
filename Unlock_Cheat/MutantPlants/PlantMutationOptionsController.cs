@@ -1,10 +1,7 @@
-using EventSystem2Syntax;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Unlock_Cheat.MutantPlants
 {
@@ -126,9 +123,7 @@ namespace Unlock_Cheat.MutantPlants
         }
 
         [MyCmpReq]
-#pragma warning disable IDE0044 // 添加只读修饰符
         private KSelectable selectable;
-#pragma warning restore IDE0044 // 添加只读修饰符
         public int HorizontalGroupID()
         {
             return -1;
