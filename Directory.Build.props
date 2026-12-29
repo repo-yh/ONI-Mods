@@ -23,7 +23,7 @@
     <Configurations>Debug;Release;CI</Configurations>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
-    <NoWarn>$(NoWarn);CS0649;CS0168</NoWarn>
+    <NoWarn>$(NoWarn);CS0649;CS0168;CS0169;CS8618</NoWarn>
 	</PropertyGroup>
 	
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='CI|AnyCPU'">
