@@ -111,6 +111,11 @@ namespace Unlock_Cheat
         [RequireDLCAttribute(DlcManager.EXPANSION1_ID)]
         public float BasicRadPill_MinRAD { get; set; } = 0f;
 
+        [JsonProperty]
+        [Option("存储箱内蛋失活速度", "活性减少100%的总秒数(游戏默认6000)", null)]
+        [Limit(1f, 6000f)]
+        public float EggSuppressedTime { get; set; } = 6000f;
+
 
         [JsonProperty]
         [Option("启用", "启用火箭修改器", "火箭")]

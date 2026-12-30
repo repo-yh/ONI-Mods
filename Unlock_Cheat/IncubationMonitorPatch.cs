@@ -1,0 +1,70 @@
+using System;
+using HarmonyLib;
+using Klei.AI;
+
+namespace Unlock_Cheat.IncubationMonitorPatch
+{
+    internal class IncubationMonitor_Patch
+    {
+        // 原版 -1f/60f 点/秒；Rate 为目标速率；差值为箱子内蛋的额外修正
+        private static readonly float Rate = -1f / 60f * 6000f / Unlock_Cheat.Options.EggSuppressedTime;
+
+        private static readonly float Extra = Rate - (-1f / 60f);
+
+        private static readonly Effect BoxEffect = CreateBoxEffect();
+
+        private static Effect CreateBoxEffect()
+        {
+            Effect effect = new Effect("UnlockCheat_IncubationSuppressed_Box", "", "", 0f, show_in_ui: false, trigger_floating_text: false, is_bad: true);
+            effect.Add(new AttributeModifier(Db.Get().Amounts.Viability.deltaAttribute.Id, Extra));
+            return effect;
+        }
+
+        /// <summary>
+        /// 按蛋当前是否位于普通存储箱，统一刷新额外的失活修正效果。
+        /// </summary>
+        internal static void RefreshBoxEffect(IncubationMonitor.Instance instance)
+        {
+            Storage storage = instance.GetStorage();
+            bool inBox = storage != null
+                && storage.GetComponent<EggIncubator>() == null
+                && !storage.HasTag(GameTags.BaseMinion);
+
+            Effects effects = instance.GetComponent<Effects>();
+            if (inBox)
+            {
+                effects.Add(BoxEffect, should_save: false);
+            }
+            else
+            {
+                effects.Remove(BoxEffect);
+            }
+        }
+
+        [HarmonyPatch(typeof(IncubationMonitor.Instance), nameof(IncubationMonitor.Instance.OnStore))]
+        public class IncubationMonitor_OnStore
+        {
+            public static void Postfix(IncubationMonitor.Instance __instance, object data)
+            {
+                RefreshBoxEffect(__instance);
+            }
+        }
+
+        [HarmonyPatch(typeof(IncubationMonitor.Instance), MethodType.Constructor, new[] { typeof(IStateMachineTarget), typeof(IncubationMonitor.Def) })]
+        public class IncubationMonitor_InstanceCtor
+        {
+            public static void Postfix(IncubationMonitor.Instance __instance)
+            {
+                __instance.Subscribe(GameHashes.OnStorageChange, OnStorageChangeData, __instance);
+            }
+
+            private static void OnStorageChangeData(object context, object data)
+            {
+                if (context is IncubationMonitor.Instance instance)
+                {
+                    RefreshBoxEffect(instance);
+                }
+            }
+        }
+    }
+}
