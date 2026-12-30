@@ -114,7 +114,7 @@ namespace Storage_Isolation
             ((StorageIsolationToggle)component).OnCopySettings(data);
         };
 
-        protected override void OnSpawn()
+        public override void OnSpawn()
         {
             base.OnSpawn();
             storage = GetComponent<Storage>();
@@ -122,7 +122,7 @@ namespace Storage_Isolation
             copySettingsHandle = Subscribe(-905833192, OnCopySettingsDelegate, this);
         }
 
-        protected override void OnCleanUp()
+        public override void OnCleanUp()
         {
             Unsubscribe(ref refreshUserMenuHandle);
             Unsubscribe(ref copySettingsHandle);

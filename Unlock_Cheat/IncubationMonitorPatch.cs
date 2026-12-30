@@ -7,6 +7,7 @@ namespace Unlock_Cheat.IncubationMonitorPatch
     internal class IncubationMonitor_Patch
     {
         // 原版 -1f/60f 点/秒；Rate 为目标速率；差值为箱子内蛋的额外修正
+        // 选项为 6000 时不注册本 patch（见 Load.cs），这里不额外处理等值情况
         private static readonly float Rate = -1f / 60f * 6000f / Unlock_Cheat.Options.EggSuppressedTime;
 
         private static readonly float Extra = Rate - (-1f / 60f);
@@ -55,7 +56,7 @@ namespace Unlock_Cheat.IncubationMonitorPatch
         {
             public static void Postfix(IncubationMonitor.Instance __instance)
             {
-                __instance.Subscribe(GameHashes.OnStorageChange, OnStorageChangeData, __instance);
+                __instance.Subscribe((int)GameHashes.OnStorageChange, OnStorageChangeData, __instance);
             }
 
             private static void OnStorageChangeData(object context, object data)

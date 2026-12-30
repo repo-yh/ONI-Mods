@@ -5,6 +5,7 @@
 		<minimumSupportedBuild>719533</minimumSupportedBuild>
 
 		<UsesPLib>false</UsesPLib>
+		<UsesAzeLib>true</UsesAzeLib>
 		<AllowUnsafeBlocks>False</AllowUnsafeBlocks>
 		<Nullable>enable</Nullable>
 		<ILRepack>false</ILRepack>

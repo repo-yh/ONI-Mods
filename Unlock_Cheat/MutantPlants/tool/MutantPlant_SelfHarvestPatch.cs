@@ -37,22 +37,24 @@ namespace Unlock_Cheat.MutantPlants.SelfHarvestPatch
 
         public static void Postfix(Harvestable __instance)
         {
-            if (__instance.chore != null)
+            MutantPlant plant = __instance.GetComponent<MutantPlant>();
+            if (plant == null || plant.IsOriginal) return;
+
+            if (__instance.chore == null) return;
+
+            __instance.chore.AddPrecondition(new Chore.Precondition
             {
-                __instance.chore.AddPrecondition(new Chore.Precondition
+                id = "MutantPlantSelfHarvestTimeout",
+                description = "自动收获跳过",
+                fn = delegate (ref Chore.Precondition.Context context, object data)
                 {
-                    id = "MutantPlantSelfHarvestTimeout",
-                    description = "自动收获跳过",
-                    fn = delegate (ref Chore.Precondition.Context context, object data)
-                    {
-                        Klei.AI.Amounts amounts = context.chore.target.gameObject.GetAmounts();
-                        AmountInstance oldAge = amounts != null ? amounts.Get(Db.Get().Amounts.OldAge) : null;
-                        if (oldAge == null) return true;
-                        return oldAge.value >= 10f;
-                    },
-                    canExecuteOnAnyThread = true
-                });
-            }
+                    Klei.AI.Amounts amounts = context.chore.target.gameObject.GetAmounts();
+                    AmountInstance oldAge = amounts != null ? amounts.Get(Db.Get().Amounts.OldAge) : null;
+                    if (oldAge == null) return true;
+                    return oldAge.value >= 10f;
+                },
+                canExecuteOnAnyThread = true
+            });
         }
     }
 

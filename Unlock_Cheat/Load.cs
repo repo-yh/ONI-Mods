@@ -57,7 +57,11 @@ namespace Unlock_Cheat
                     ManualPatch.ManualPatch_NS("NuclearResearch");
 
                 }
+                // 默认 6000 秒即原版速率，无需附加修正效果，也不打 patch
+                if (Options.EggSuppressedTime != 6000f)
+                {
                     ManualPatch.ManualPatch_NS("Unlock_Cheat.IncubationMonitorPatch");
+                }
 
 
             }
