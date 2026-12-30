@@ -1,11 +1,6 @@
 ﻿using Database;
 using HarmonyLib;
 using Klei.AI;
-using STRINGS;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using UnityEngine;
 
 namespace Unlock_Cheat.MutantPlants.SelfHarvestPatch
 {
@@ -35,36 +30,29 @@ namespace Unlock_Cheat.MutantPlants.SelfHarvestPatch
 
     }
 
-    [HarmonyPatch(typeof(WorkChore<Harvestable>), MethodType.Constructor)]
-    public static class WorkChore_Harvestable_Constructor
+    [HarmonyPatch(typeof(Harvestable), "OnMarkedForHarvest")]
+
+    public static class Harvestable_OnMarkedForHarvest
     {
-        public static void Postfix(WorkChore<Harvestable> __instance, ChoreType chore_type)
+
+        public static void Postfix(Harvestable __instance)
         {
-            if (__instance.GetType() != typeof(WorkChore<Harvestable>)) return;
-            if (chore_type != Db.Get().ChoreTypes.Harvest) return;
-
-            IStateMachineTarget target = __instance.target;
-            if (target == null) return;
-
-            Harvestable harvestable = target.GetComponent<Harvestable>();
-            if (harvestable == null) return;
-
-            MutantPlant plant = target.GetComponent<MutantPlant>();
-            if (plant == null || plant.IsOriginal) return;
-
-            __instance.AddPrecondition(new Chore.Precondition
+            if (__instance.chore != null)
             {
-                id = "MutantPlantSelfHarvestTimeout",
-                description = "自收获计时未到",
-                fn = delegate (ref Chore.Precondition.Context context, object data)
+                __instance.chore.AddPrecondition(new Chore.Precondition
                 {
-                    Klei.AI.Amounts amounts = context.chore.target.gameObject.GetAmounts();
-                    AmountInstance oldAge = amounts != null ? amounts.Get(Db.Get().Amounts.OldAge) : null;
-                    if (oldAge == null) return true;
-                    return oldAge.value >= Mathf.Min(10f, oldAge.GetMax());
-                },
-                canExecuteOnAnyThread = true
-            });
+                    id = "MutantPlantSelfHarvestTimeout",
+                    description = "自动收获跳过",
+                    fn = delegate (ref Chore.Precondition.Context context, object data)
+                    {
+                        Klei.AI.Amounts amounts = context.chore.target.gameObject.GetAmounts();
+                        AmountInstance oldAge = amounts != null ? amounts.Get(Db.Get().Amounts.OldAge) : null;
+                        if (oldAge == null) return true;
+                        return oldAge.value >= 10f;
+                    },
+                    canExecuteOnAnyThread = true
+                });
+            }
         }
     }
 
