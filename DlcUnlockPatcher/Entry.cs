@@ -52,11 +52,11 @@ namespace DlcUnlockPatcher
                 _harmony = new Harmony("dlc.unlock.patcher");
                 _harmony.PatchAll(typeof(Patches).Assembly);
                 Log("patched");
-                //if (IsAssemblyLoaded("Assembly-CSharp"))
-                //{
-                //    // Doorstop 晚启动错过加载事件时的兜底：Assembly-CSharp 已加载则直接注册
-                //    RunLocalizationPatch();
-                //}
+                if (IsAssemblyLoaded("Assembly-CSharp"))
+                {
+                    // Doorstop 晚启动错过加载事件时的兜底：Assembly-CSharp 已加载则直接注册
+                    RunLocalizationPatch();
+                }
             }
             catch (Exception ex)
             {
@@ -71,11 +71,11 @@ namespace DlcUnlockPatcher
             {
                 Run();
             }
-            //else if (name == "Assembly-CSharp")
-            //{
-            //    // KMod.Manager / Localization 在 Assembly-CSharp，加载后才可注册提前翻译 patch
-            //    RunLocalizationPatch();
-            //}
+            else if (name == "Assembly-CSharp")
+            {
+                // KMod.Manager / Localization 在 Assembly-CSharp，加载后才可注册提前翻译 patch
+                RunLocalizationPatch();
+            }
         }
 
         private static void RunLocalizationPatch()
