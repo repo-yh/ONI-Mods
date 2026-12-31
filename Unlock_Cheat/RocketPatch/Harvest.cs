@@ -27,18 +27,34 @@ namespace Unlock_Cheat.Harvest
         [HarmonyPatch(typeof(ResourceHarvestModule.StatesInstance))]
         public class ResourceHarvestModule_Patch
         {
+            [HarmonyPrefix]
+            [HarmonyPatch("CheckIfCanDrill")]
+            public static bool CheckIfCanDrill_Prefix(ResourceHarvestModule.StatesInstance __instance, ref bool __result)
+            {
+                RocketClusterDestinationSelector selector = __instance.GetComponent<RocketClusterDestinationSelector>();
+                if (selector == null)
+                {
+                    return true;
+                }
+                if (selector.CanCollectFromHexCellInventory())
+                {
+                    return true;
+                }
+                __result = false;
+                __instance.sm.canHarvest.Set(false, __instance, false);
+                return false;
+            }
+
             [HarmonyPostfix]
             [HarmonyPatch("GetMaxExtractKGFromDiamondAvailable")]
-
-            public static void Postfix(ref float __result)
+            public static void GetMaxExtractKGFromDiamondAvailable_Postfix(ref float __result)
             {
                 __result *= Unlock_Cheat.Options.Harvest_mult;
             }
 
             [HarmonyPrefix]
             [HarmonyPatch("ConsumeDiamond")]
-
-            public static void Prefix(ref float amount)
+            public static void ConsumeDiamond_Prefix(ref float amount)
             {
                 amount /= Unlock_Cheat.Options.Harvest_mult;
             }
