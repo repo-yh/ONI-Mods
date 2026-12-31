@@ -1,6 +1,7 @@
 using System;
 using HarmonyLib;
 using Klei.AI;
+using UnityEngine;
 
 namespace Unlock_Cheat.IncubationMonitorPatch
 {
@@ -51,20 +52,39 @@ namespace Unlock_Cheat.IncubationMonitorPatch
             }
         }
 
-        [HarmonyPatch(typeof(IncubationMonitor.Instance), MethodType.Constructor, new[] { typeof(IStateMachineTarget), typeof(IncubationMonitor.Def) })]
-        public class IncubationMonitor_InstanceCtor
+        [HarmonyPatch(typeof(Storage), nameof(Storage.OnSpawn))]
+        public class Storage_OnSpawn
         {
-            public static void Postfix(IncubationMonitor.Instance __instance)
+            public static void Postfix(Storage __instance)
             {
                 __instance.Subscribe((int)GameHashes.OnStorageChange, OnStorageChangeData, __instance);
             }
 
             private static void OnStorageChangeData(object context, object data)
             {
-                if (context is IncubationMonitor.Instance instance)
+                if (!(data is GameObject go))
                 {
-                    RefreshBoxEffect(instance);
+                    return;
                 }
+                if (!(context is Storage storage) || storage.items.Contains(go))
+                {
+                    return;
+                }
+                if (!go.HasTag(GameTags.Egg))
+                {
+                    return;
+                }
+                IncubationMonitor.Instance monitor = go.GetSMI<IncubationMonitor.Instance>();
+                if (monitor == null)
+                {
+                    return;
+                }
+                Effects effects = go.GetComponent<Effects>();
+                if (effects == null)
+                {
+                    return;
+                }
+                effects.Remove(BoxEffect);
             }
         }
     }
