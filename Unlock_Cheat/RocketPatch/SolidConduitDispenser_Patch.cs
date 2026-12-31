@@ -51,6 +51,7 @@ namespace Unlock_Cheat.Harvest
 
         public override void OnSpawn()
         {
+            Debug.Log(" === SolidConduitDispenser_Patch OnSpawn === ");
             base.OnSpawn();
             this.utilityCell = this.GetOutputCell();
             ScenePartitionerLayer scenePartitionerLayer = GameScenePartitioner.Instance.objectLayers[20];
